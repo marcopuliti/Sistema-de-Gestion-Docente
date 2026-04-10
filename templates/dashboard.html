@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+{% block title %}Inicio{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-0">
+      <i class="bi bi-house-fill text-sgd me-2"></i>Panel Principal
+    </h2>
+    <p class="text-muted mb-0">Sistema de Gestión Docente</p>
+  </div>
+</div>
+
+{% if docente %}
+<!-- Card del cargo docente -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header sgd-card-header d-flex align-items-center gap-2">
+    <i class="bi bi-person-badge-fill"></i>
+    <strong>Cargo Docente</strong>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-bordered mb-0 align-middle text-sm">
+        <thead class="table-sgd">
+          <tr>
+            <th>Docente</th>
+            <th>DNI</th>
+            <th>Cargo</th>
+            <th>Dedicación</th>
+            <th>Carácter</th>
+            <th>Departamento</th>
+            <th>Área</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for cargo in cargos %}
+          <tr>
+            <td class="fw-semibold">{{ docente.nombre_completo }}</td>
+            <td>{{ docente.dni }}</td>
+            <td><span class="badge bg-secondary">{{ cargo.get_tipo_display }}</span></td>
+            <td>{{ cargo.get_dedicacion_display }}</td>
+            <td>{{ cargo.get_caracter_display }}</td>
+            <td>{{ cargo.departamento }}</td>
+            <td>{{ cargo.area }}</td>
+            <td>
+              {% if cargo.estado == 'AC' %}
+                <span class="badge bg-success">{{ cargo.get_estado_display }}</span>
+              {% elif cargo.estado == 'LI' %}
+                <span class="badge bg-warning text-dark">{{ cargo.get_estado_display }}</span>
+              {% else %}
+                <span class="badge bg-secondary">{{ cargo.get_estado_display }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center text-muted py-3">
+              No tiene cargos registrados.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Módulos -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-header sgd-card-header d-flex align-items-center gap-2">
+    <i class="bi bi-grid-fill"></i>
+    <strong>Módulos Disponibles</strong>
+  </div>
+  <div class="card-body">
+    <div class="row g-3">
+
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="{% url 'ddjj:lista' %}" class="module-card card border-0 shadow-sm text-decoration-none text-center p-3 h-100">
+          <div class="module-icon bg-primary bg-opacity-10 rounded-circle mx-auto mb-2">
+            <i class="bi bi-file-earmark-check-fill text-primary fs-3"></i>
+          </div>
+          <div class="fw-semibold text-dark small">Dec. Jurada de Horarios</div>
+        </a>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="{% url 'planificacion:lista' %}" class="module-card card border-0 shadow-sm text-decoration-none text-center p-3 h-100">
+          <div class="module-icon bg-success bg-opacity-10 rounded-circle mx-auto mb-2">
+            <i class="bi bi-calendar2-week-fill text-success fs-3"></i>
+          </div>
+          <div class="fw-semibold text-dark small">Planificación Anual</div>
+        </a>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="{% url 'informes:lista' %}" class="module-card card border-0 shadow-sm text-decoration-none text-center p-3 h-100">
+          <div class="module-icon bg-info bg-opacity-10 rounded-circle mx-auto mb-2">
+            <i class="bi bi-journal-text text-info fs-3"></i>
+          </div>
+          <div class="fw-semibold text-dark small">Informes de Actividades</div>
+        </a>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="{% url 'fraccionamiento:lista' %}" class="module-card card border-0 shadow-sm text-decoration-none text-center p-3 h-100">
+          <div class="module-icon bg-warning bg-opacity-10 rounded-circle mx-auto mb-2">
+            <i class="bi bi-clock-history text-warning fs-3"></i>
+          </div>
+          <div class="fw-semibold text-dark small">Fraccionamiento Horario</div>
+        </a>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="{% url 'inasistencias:lista' %}" class="module-card card border-0 shadow-sm text-decoration-none text-center p-3 h-100">
+          <div class="module-icon bg-danger bg-opacity-10 rounded-circle mx-auto mb-2">
+            <i class="bi bi-calendar-x-fill text-danger fs-3"></i>
+          </div>
+          <div class="fw-semibold text-dark small">Solicitud de Inasistencias</div>
+        </a>
+      </div>
+
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="{% url 'protocolizacion:lista' %}" class="module-card card border-0 shadow-sm text-decoration-none text-center p-3 h-100">
+          <div class="module-icon bg-secondary bg-opacity-10 rounded-circle mx-auto mb-2">
+            <i class="bi bi-award-fill text-secondary fs-3"></i>
+          </div>
+          <div class="fw-semibold text-dark small">Protocolización de Cursos</div>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% else %}
+<!-- Sin perfil docente -->
+<div class="alert alert-warning d-flex align-items-center gap-2">
+  <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+  <div>
+    Su usuario no tiene un perfil docente asociado.
+    {% if user.es_admin_secretaria or user.is_staff %}
+      Acceda al <a href="{% url 'admin:index' %}">panel de administración</a> para gestionar todos los docentes.
+    {% else %}
+      Contacte a la Secretaría de Planeamiento.
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

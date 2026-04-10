@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h2 class="fw-bold mb-0"><i class="bi bi-clock-history text-warning me-2"></i>{{ titulo }}</h2>
+</div>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header sgd-card-header">Datos de la Solicitud</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ form.cargo.label }}</label>
+          {{ form.cargo }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">{{ form.fecha_desde.label }}</label>
+          {{ form.fecha_desde }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">{{ form.fecha_hasta.label }}</label>
+          {{ form.fecha_hasta }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ form.horario_original.label }}</label>
+          {{ form.horario_original }}
+          <small class="text-muted">{{ form.horario_original.help_text }}</small>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ form.horario_propuesto.label }}</label>
+          {{ form.horario_propuesto }}
+          <small class="text-muted">{{ form.horario_propuesto.help_text }}</small>
+        </div>
+        <div class="col-12">
+          <label class="form-label fw-semibold">{{ form.justificacion.label }}</label>
+          {{ form.justificacion }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label fw-semibold">{{ form.adjunto.label }}</label>
+          {{ form.adjunto }}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-sgd-primary"><i class="bi bi-send-fill me-1"></i> Enviar Solicitud</button>
+    <a href="{% url 'fraccionamiento:lista' %}" class="btn btn-outline-secondary"><i class="bi bi-x-circle me-1"></i> Cancelar</a>
+  </div>
+</form>
+{% endblock %}

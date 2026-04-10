@@ -1,0 +1,310 @@
+{% extends 'base.html' %}
+{% block title %}DDJJ — {{ ddjj }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+  <div>
+    <h2 class="fw-bold mb-0">
+      <i class="bi bi-file-earmark-check-fill text-primary me-2"></i>
+      Declaración Jurada de Cargos y Horarios
+    </h2>
+    <p class="text-muted mb-0">{{ ddjj.cargo.docente }} — {{ ddjj.anio }} {{ ddjj.get_periodo_display }}</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    {% if ddjj.puede_editar and not request.user.es_admin_secretaria and not request.user.is_staff %}
+      <a href="{% url 'ddjj:editar' ddjj.pk %}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-pencil-fill"></i> Editar
+      </a>
+      {% if ddjj.puede_presentar %}
+        <form method="post" action="{% url 'ddjj:presentar' ddjj.pk %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sgd-primary btn-sm"
+                  onclick="return confirm('¿Confirma la presentación de la DDJJ?')">
+            <i class="bi bi-send-fill"></i> Presentar
+          </button>
+        </form>
+      {% endif %}
+    {% endif %}
+    <a href="{% url 'ddjj:lista' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left"></i> Volver
+    </a>
+  </div>
+</div>
+
+<!-- Estado -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header sgd-card-header">Estado</div>
+      <div class="card-body text-center">
+        <div class="fs-3 mb-2">
+          {% if ddjj.estado == 'AP' %}<i class="bi bi-check-circle-fill text-success"></i>
+          {% elif ddjj.estado == 'RE' %}<i class="bi bi-x-circle-fill text-danger"></i>
+          {% elif ddjj.estado == 'PR' %}<i class="bi bi-hourglass-split text-warning"></i>
+          {% else %}<i class="bi bi-pencil-square text-secondary"></i>{% endif %}
+        </div>
+        <h5 class="fw-bold">{{ ddjj.get_estado_display }}</h5>
+        {% if ddjj.fecha_presentacion %}
+          <small class="text-muted">Presentada: {{ ddjj.fecha_presentacion|date:"d/m/Y H:i" }}</small>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header sgd-card-header">Identificación</div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-sm-4">Docente</dt>
+          <dd class="col-sm-8">{{ ddjj.cargo.docente }}</dd>
+          <dt class="col-sm-4">Cargo</dt>
+          <dd class="col-sm-8">{{ ddjj.cargo }}</dd>
+          <dt class="col-sm-4">Departamento</dt>
+          <dd class="col-sm-8">{{ ddjj.cargo.departamento }}</dd>
+          <dt class="col-sm-4">Período</dt>
+          <dd class="col-sm-8">{{ ddjj.anio }} — {{ ddjj.get_periodo_display }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Datos personales -->
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-header sgd-card-header">Datos Personales</div>
+  <div class="card-body">
+    <dl class="row mb-0 small">
+      <dt class="col-sm-3">CUIL</dt>
+      <dd class="col-sm-3">{{ ddjj.cuil|default:"—" }}</dd>
+      <dt class="col-sm-3">Fecha de Nacimiento</dt>
+      <dd class="col-sm-3">{{ ddjj.fecha_nacimiento|date:"d/m/Y"|default:"—" }}</dd>
+      <dt class="col-sm-3">Cédula de Identidad</dt>
+      <dd class="col-sm-3">{{ ddjj.cedula_identidad|default:"—" }}</dd>
+      <dt class="col-sm-3">Expedida por</dt>
+      <dd class="col-sm-3">{{ ddjj.cedula_expedida_por|default:"—" }}</dd>
+    </dl>
+  </div>
+</div>
+
+<!-- Domicilios y contacto -->
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header sgd-card-header">Domicilios</div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-sm-5">Domicilio Legal</dt>
+          <dd class="col-sm-7">{{ ddjj.domicilio_legal|default:"—" }}</dd>
+          <dt class="col-sm-5">Dirección Real</dt>
+          <dd class="col-sm-7">{{ ddjj.domicilio_real_direccion|default:"—" }}</dd>
+          <dt class="col-sm-5">Ciudad</dt>
+          <dd class="col-sm-7">{{ ddjj.domicilio_real_ciudad|default:"—" }}</dd>
+          <dt class="col-sm-5">Provincia</dt>
+          <dd class="col-sm-7">{{ ddjj.domicilio_real_provincia|default:"—" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header sgd-card-header">Contacto</div>
+      <div class="card-body">
+        <dl class="row mb-0 small">
+          <dt class="col-sm-4">Teléfono</dt>
+          <dd class="col-sm-8">{{ ddjj.telefono_contacto|default:"—" }}</dd>
+          <dt class="col-sm-4">E-mail</dt>
+          <dd class="col-sm-8">{{ ddjj.email_contacto|default:"—" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cargo principal -->
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-header sgd-card-header">Cargo Principal en la Universidad</div>
+  <div class="card-body">
+    <dl class="row small mb-3">
+      <dt class="col-sm-3">Ministerio / Sec. de Estado</dt>
+      <dd class="col-sm-9">{{ ddjj.ministerio|default:"—" }}</dd>
+      <dt class="col-sm-3">Repartición</dt>
+      <dd class="col-sm-9">{{ ddjj.reparticion|default:"—" }}</dd>
+      <dt class="col-sm-3">Fecha de Ingreso</dt>
+      <dd class="col-sm-3">{{ ddjj.fecha_ingreso_cargo|date:"d/m/Y"|default:"—" }}</dd>
+      <dt class="col-sm-3">Tipo de Cargo</dt>
+      <dd class="col-sm-3">{{ ddjj.get_tipo_cargo_display }}</dd>
+      <dt class="col-sm-3">Categoría</dt>
+      <dd class="col-sm-3">{{ ddjj.categoria|default:"—" }}</dd>
+      <dt class="col-sm-3">Agrupamiento</dt>
+      <dd class="col-sm-3">{{ ddjj.agrupamiento|default:"—" }}</dd>
+      <dt class="col-sm-3">Destino</dt>
+      <dd class="col-sm-3">{{ ddjj.destino|default:"—" }}</dd>
+      <dt class="col-sm-3">Cargo en Licencia</dt>
+      <dd class="col-sm-3">{% if ddjj.cargo_en_licencia %}SÍ{% else %}NO{% endif %}</dd>
+    </dl>
+    <h6 class="fw-semibold text-muted mb-2 small text-uppercase">Horarios</h6>
+    <div class="table-responsive">
+      <table class="table table-bordered table-sm align-middle text-center grilla-horaria mb-0">
+        <thead class="table-sgd">
+          <tr>
+            <th class="text-start ps-2" style="width:70px">Horarios</th>
+            {% for dia in dias_labels %}<th>{{ dia }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for label, vals in ddjj.get_grilla_principal %}
+            {% if forloop.counter == 1 or forloop.counter == 3 %}
+              <tr class="table-light">
+                <td colspan="7" class="text-muted small py-1 ps-2 border-0">
+                  {% if forloop.counter == 1 %}Turno 1{% else %}Turno 2{% endif %}
+                </td>
+              </tr>
+            {% endif %}
+            <tr>
+              <td class="text-start fw-semibold small ps-2 text-nowrap">{{ label }}</td>
+              {% for val in vals %}
+                <td class="p-1 small">{{ val|time:"H:i"|default:"—" }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Otros cargos -->
+{% for otro in otros %}
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-header sgd-card-header">
+    {% if otro.tipo == 'PU' %}
+      Otro Cargo en la Universidad u Otro Organismo Público{% if otro.orden == 2 %} (2){% endif %}
+    {% else %}
+      Otro Cargo en el Sector Privado
+    {% endif %}
+  </div>
+  <div class="card-body">
+    {% if otro.tipo == 'PU' %}
+    <dl class="row small mb-3">
+      <dt class="col-sm-3">Ministerio / Sec. de Estado</dt>
+      <dd class="col-sm-9">{{ otro.ministerio|default:"—" }}</dd>
+      <dt class="col-sm-3">Repartición</dt>
+      <dd class="col-sm-9">{{ otro.reparticion|default:"—" }}</dd>
+      <dt class="col-sm-3">Dependencia / Oficina</dt>
+      <dd class="col-sm-9">{{ otro.dependencia|default:"—" }}</dd>
+    </dl>
+    {% else %}
+    <dl class="row small mb-3">
+      <dt class="col-sm-3">Empleador</dt>
+      <dd class="col-sm-9">{{ otro.empleador|default:"—" }}</dd>
+    </dl>
+    {% endif %}
+    <dl class="row small mb-3">
+      <dt class="col-sm-3">Función</dt>
+      <dd class="col-sm-3">{{ otro.funcion|default:"—" }}</dd>
+      <dt class="col-sm-3">Fecha de Ingreso</dt>
+      <dd class="col-sm-3">{{ otro.fecha_ingreso|date:"d/m/Y"|default:"—" }}</dd>
+      <dt class="col-sm-3">Hs. Semanales</dt>
+      <dd class="col-sm-3">{{ otro.horas_semanales|default:"—" }}</dd>
+      <dt class="col-sm-3">En Licencia</dt>
+      <dd class="col-sm-3">{% if otro.en_licencia %}SÍ{% else %}NO{% endif %}</dd>
+      <dt class="col-sm-3">Dirección</dt>
+      <dd class="col-sm-3">{{ otro.direccion|default:"—" }}</dd>
+      <dt class="col-sm-3">Ciudad</dt>
+      <dd class="col-sm-3">{{ otro.ciudad|default:"—" }}</dd>
+      <dt class="col-sm-3">Provincia</dt>
+      <dd class="col-sm-3">{{ otro.provincia|default:"—" }}</dd>
+    </dl>
+    <h6 class="fw-semibold text-muted mb-2 small text-uppercase">Horarios</h6>
+    <div class="table-responsive">
+      <table class="table table-bordered table-sm align-middle text-center grilla-horaria mb-0">
+        <thead class="table-sgd">
+          <tr>
+            <th class="text-start ps-2" style="width:70px">Horarios</th>
+            {% for dia in dias_labels %}<th>{{ dia }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for label, vals in otro.get_grilla %}
+            {% if forloop.counter == 1 or forloop.counter == 3 %}
+              <tr class="table-light">
+                <td colspan="7" class="text-muted small py-1 ps-2 border-0">
+                  {% if forloop.counter == 1 %}Turno 1{% else %}Turno 2{% endif %}
+                </td>
+              </tr>
+            {% endif %}
+            <tr>
+              <td class="text-start fw-semibold small ps-2 text-nowrap">{{ label }}</td>
+              {% for val in vals %}
+                <td class="p-1 small">{{ val|time:"H:i"|default:"—" }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<!-- Pasividades -->
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-header sgd-card-header">Pasividades</div>
+  <div class="card-body">
+    <dl class="row small mb-0">
+      <dt class="col-sm-3">Régimen</dt>
+      <dd class="col-sm-9">{{ ddjj.pasividad_regimen|default:"—" }}</dd>
+      <dt class="col-sm-3">Causa</dt>
+      <dd class="col-sm-9">{{ ddjj.pasividad_causa|default:"—" }}</dd>
+      <dt class="col-sm-3">Institución / Caja</dt>
+      <dd class="col-sm-9">{{ ddjj.pasividad_institucion|default:"—" }}</dd>
+      <dt class="col-sm-3">Desde</dt>
+      <dd class="col-sm-3">{{ ddjj.pasividad_desde|date:"d/m/Y"|default:"—" }}</dd>
+      <dt class="col-sm-3">Estado</dt>
+      <dd class="col-sm-3">{{ ddjj.pasividad_estado|default:"—" }}</dd>
+    </dl>
+  </div>
+</div>
+
+<!-- Observaciones docente -->
+{% if ddjj.observaciones_docente %}
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-header sgd-card-header">Observaciones del Declarante</div>
+  <div class="card-body small">{{ ddjj.observaciones_docente }}</div>
+</div>
+{% endif %}
+
+<!-- Panel admin -->
+{% if request.user.es_admin_secretaria or request.user.is_staff %}
+<div class="card border-warning border-2 shadow-sm mb-4">
+  <div class="card-header bg-warning text-dark fw-bold">
+    <i class="bi bi-shield-lock-fill me-1"></i> Panel de Secretaría
+  </div>
+  <div class="card-body">
+    {% if ddjj.observaciones_admin %}
+      <p class="small"><strong>Observaciones previas:</strong> {{ ddjj.observaciones_admin }}</p>
+    {% endif %}
+    {% if ddjj.estado == 'PR' %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Observaciones</label>
+        {{ obs_form.observaciones_admin }}
+      </div>
+      <div class="d-flex gap-2">
+        <button name="accion" value="aprobar" class="btn btn-success">
+          <i class="bi bi-check-circle-fill"></i> Aprobar
+        </button>
+        <button name="accion" value="rechazar" class="btn btn-danger">
+          <i class="bi bi-x-circle-fill"></i> Rechazar
+        </button>
+      </div>
+    </form>
+    {% else %}
+      <p class="text-muted mb-0 small">Esta DDJJ no está en estado "Presentada".</p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

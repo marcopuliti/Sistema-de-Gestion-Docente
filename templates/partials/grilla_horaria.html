@@ -1,0 +1,41 @@
+{% comment %}
+  Renderiza la grilla horaria (6 días × 2 turnos × Desde/Hasta).
+  Variables de contexto:
+    grilla_rows  — lista de (label, [field_lun, field_mar, ...])
+                   generada por form.get_grilla_rows(prefix)
+    dias_labels  — ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado']
+{% endcomment %}
+<div class="table-responsive">
+  <table class="table table-bordered table-sm align-middle text-center grilla-horaria mb-0">
+    <thead class="table-sgd">
+      <tr>
+        <th class="text-start ps-2" style="width:70px">Horarios</th>
+        {% for dia in dias_labels %}
+          <th>{{ dia }}</th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for label, fields in grilla_rows %}
+        {% if forloop.counter == 1 or forloop.counter == 3 %}
+          <tr class="table-light">
+            <td colspan="7" class="text-muted small py-1 ps-2 border-0">
+              {% if forloop.counter == 1 %}Turno 1{% else %}Turno 2{% endif %}
+            </td>
+          </tr>
+        {% endif %}
+        <tr>
+          <td class="text-start fw-semibold small ps-2 text-nowrap">{{ label }}</td>
+          {% for field in fields %}
+            <td class="p-1">
+              {{ field }}
+              {% if field.errors %}
+                <div class="text-danger" style="font-size:.7rem">{{ field.errors }}</div>
+              {% endif %}
+            </td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

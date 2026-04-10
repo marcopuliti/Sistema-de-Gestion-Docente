@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}DDJJ de Horarios{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-0">
+      <i class="bi bi-file-earmark-check-fill text-primary me-2"></i>Declaraciones Juradas de Horarios
+    </h2>
+    <p class="text-muted mb-0">Gestión de declaraciones juradas de horarios docentes.</p>
+  </div>
+  <a href="{% url 'ddjj:crear' %}" class="btn btn-sgd-primary">
+    <i class="bi bi-plus-circle me-1"></i> Nueva DDJJ
+  </a>
+</div>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-sgd">
+          <tr>
+            {% if user.es_admin_secretaria or user.is_staff %}<th>Docente</th>{% endif %}
+            <th>Cargo</th>
+            <th>Año</th>
+            <th>Período</th>
+            <th>Total Hs.</th>
+            <th>Estado</th>
+            <th>Fecha Presentación</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ddjj in ddjjs %}
+          <tr>
+            {% if user.es_admin_secretaria or user.is_staff %}
+              <td class="fw-semibold">{{ ddjj.cargo.docente }}</td>
+            {% endif %}
+            <td>{{ ddjj.cargo.get_tipo_display }}</td>
+            <td>{{ ddjj.anio }}</td>
+            <td>{{ ddjj.get_periodo_display }}</td>
+            <td>{{ ddjj.total_horas }}</td>
+            <td>{% include 'partials/badge_estado.html' with estado=ddjj.estado choices=ddjj.Estado %}</td>
+            <td>
+              {% if ddjj.fecha_presentacion %}
+                {{ ddjj.fecha_presentacion|date:"d/m/Y H:i" }}
+              {% else %}—{% endif %}
+            </td>
+            <td>
+              <a href="{% url 'ddjj:detalle' ddjj.pk %}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-eye"></i>
+              </a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="8" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+              No hay declaraciones juradas registradas.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

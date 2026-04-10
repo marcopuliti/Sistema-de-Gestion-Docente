@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h2 class="fw-bold mb-0">
+    <i class="bi bi-award-fill text-secondary me-2"></i>{{ titulo }}
+  </h2>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  {# ── I - Oferta Académica ─────────────────────────────────── #}
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-header sgd-card-header fw-bold">I &mdash; Oferta Académica</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">{{ form.cargo.label }}</label>
+          {{ form.cargo }}
+          {% if form.cargo.errors %}<div class="text-danger small">{{ form.cargo.errors }}</div>{% endif %}
+        </div>
+        <div class="col-md-8">
+          <label class="form-label fw-semibold">{{ form.asignatura.label }}</label>
+          {{ form.asignatura }}
+          {% if form.asignatura.errors %}<div class="text-danger small">{{ form.asignatura.errors }}</div>{% endif %}
+        </div>
+        <div class="col-md-5">
+          <label class="form-label fw-semibold">{{ form.carrera.label }}</label>
+          {{ form.carrera }}
+          {% if form.carrera.errors %}<div class="text-danger small">{{ form.carrera.errors }}</div>{% endif %}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">{{ form.plan.label }}</label>
+          {{ form.plan }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">{{ form.anio.label }}</label>
+          {{ form.anio }}
+          {% if form.anio.errors %}<div class="text-danger small">{{ form.anio.errors }}</div>{% endif %}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">{{ form.periodo.label }}</label>
+          {{ form.periodo }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ── II - Equipo Docente ──────────────────────────────────── #}
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-header sgd-card-header fw-bold">II &mdash; Equipo Docente</div>
+    <div class="card-body">
+      {{ formset.management_form }}
+      <div class="table-responsive">
+        <table class="table table-bordered table-sm align-middle mb-2" id="equipo-table">
+          <thead class="table-sgd">
+            <tr>
+              <th style="width:30px">#</th>
+              <th>Docente (Apellido, Nombre)</th>
+              <th style="width:200px">Función</th>
+              <th style="width:160px">Cargo</th>
+              <th style="width:110px">Dedicación</th>
+              <th style="width:40px"></th>
+            </tr>
+          </thead>
+          <tbody id="equipo-body">
+            {% for mform in formset %}
+              <tr class="equipo-row">
+                <td>{{ mform.orden }}</td>
+                <td>{{ mform.docente_nombre }}</td>
+                <td>{{ mform.funcion }}</td>
+                <td>{{ mform.cargo }}</td>
+                <td>{{ mform.dedicacion }}</td>
+                <td class="text-center">
+                  {% if mform.instance.pk %}
+                    <div style="display:none">{{ mform.DELETE }}</div>
+                    <button type="button" class="btn btn-sm btn-outline-danger del-row" title="Eliminar">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  {% else %}
+                    {{ mform.DELETE }}
+                  {% endif %}
+                  {% for hidden in mform.hidden_fields %}{{ hidden }}{% endfor %}
+                </td>
+              </tr>
+              {% if mform.errors %}
+                <tr><td colspan="6" class="text-danger small p-1">{{ mform.errors }}</td></tr>
+              {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="add-equipo">
+        <i class="bi bi-plus-circle me-1"></i> Agregar miembro
+      </button>
+    </div>
+  </div>
+
+  {# ── III - Características del Curso ─────────────────────── #}
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-header sgd-card-header fw-bold">III &mdash; Características del Curso</div>
+    <div class="card-body">
+      <h6 class="fw-semibold text-muted small text-uppercase mb-2">Crédito Horario Semanal</h6>
+      <div class="row g-3 mb-3">
+        <div class="col">
+          <label class="form-label small">Teórico/Práctico</label>
+          {{ form.hs_teorico_practico }}
+        </div>
+        <div class="col">
+          <label class="form-label small">Teóricas</label>
+          {{ form.hs_teoricas }}
+        </div>
+        <div class="col">
+          <label class="form-label small">Prácticas de Aula</label>
+          {{ form.hs_practicas_aula }}
+        </div>
+        <div class="col">
+          <label class="form-label small">Práct. Lab/Camp/Resid/PIP etc.</label>
+          {{ form.hs_lab_campo }}
+        </div>
+        <div class="col">
+          <label class="form-label small fw-bold">Total</label>
+          {{ form.hs_total }}
+        </div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-5">
+          <label class="form-label small fw-semibold">{{ form.tipificacion.label }}</label>
+          {{ form.tipificacion }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small fw-semibold">{{ form.periodo_tipificacion.label }}</label>
+          {{ form.periodo_tipificacion }}
+        </div>
+      </div>
+      <h6 class="fw-semibold text-muted small text-uppercase mb-2">Duración</h6>
+      <div class="row g-3">
+        <div class="col-md-2">
+          <label class="form-label small">{{ form.duracion_desde.label }}</label>
+          {{ form.duracion_desde }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small">{{ form.duracion_hasta.label }}</label>
+          {{ form.duracion_hasta }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small">{{ form.cantidad_semanas.label }}</label>
+          {{ form.cantidad_semanas }}
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small">{{ form.cantidad_horas.label }}</label>
+          {{ form.cantidad_horas }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ── IV-XIV - Secciones textuales ────────────────────────── #}
+  {% include 'protocolizacion/_seccion_texto.html' with field=form.fundamentacion %}
+  {% include 'protocolizacion/_seccion_texto.html' with field=form.objetivos %}
+  {% include 'protocolizacion/_seccion_texto.html' with field=form.contenidos %}
+  {% include 'protocolizacion/_seccion_texto.html' with field=form.plan_trabajos_practicos %}
+  {% include 'protocolizacion/_seccion_texto.html' with field=form.regimen_aprobacion %}
+  {% include 'protocolizacion/_seccion_texto.html' with field=form.bibliografia_basica %}
+  {% include 'protocolizacion/_seccion_texto.html' with field=form.bibliografia_complementaria %}
+  {% include 'protocolizacion/_seccion_texto.html' with field=form.resumen_objetivos %}
+  {% include 'protocolizacion/_seccion_texto.html' with field=form.resumen_programa %}
+  {% include 'protocolizacion/_seccion_texto.html' with field=form.imprevistos %}
+  {% include 'protocolizacion/_seccion_texto.html' with field=form.otros %}
+
+  {# ── Acciones ─────────────────────────────────────────────── #}
+  <div class="d-flex gap-2 mb-4">
+    <button type="submit" class="btn btn-sgd-primary">
+      <i class="bi bi-floppy-fill me-1"></i> Guardar Borrador
+    </button>
+    <a href="{% url 'protocolizacion:lista' %}" class="btn btn-outline-secondary">
+      <i class="bi bi-x-circle me-1"></i> Cancelar
+    </a>
+  </div>
+</form>
+
+{% block extra_js %}
+<script>
+(function () {
+  const tbody = document.getElementById('equipo-body');
+  const totalForms = document.getElementById('id_miembroequipo_set-TOTAL_FORMS');
+
+  document.getElementById('add-equipo').addEventListener('click', function () {
+    const rows = tbody.querySelectorAll('.equipo-row');
+    const idx = rows.length;
+    const tpl = rows[0].cloneNode(true);
+    tpl.querySelectorAll('input, select').forEach(el => {
+      el.name = el.name.replace(/-\d+-/, `-${idx}-`);
+      el.id = el.id.replace(/-\d+-/, `-${idx}-`);
+      if (el.type !== 'hidden' && el.type !== 'checkbox') el.value = '';
+      if (el.type === 'checkbox') el.checked = false;
+    });
+    tbody.appendChild(tpl);
+    totalForms.value = parseInt(totalForms.value) + 1;
+  });
+
+  tbody.addEventListener('click', function (e) {
+    const btn = e.target.closest('.del-row');
+    if (!btn) return;
+    const row = btn.closest('tr');
+    const chk = row.querySelector('input[type=checkbox]');
+    if (chk) { chk.checked = true; row.style.opacity = '0.3'; }
+    else row.remove();
+  });
+})();
+</script>
+{% endblock %}
+{% endblock %}

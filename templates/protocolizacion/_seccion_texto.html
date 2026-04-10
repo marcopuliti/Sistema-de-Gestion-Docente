@@ -1,0 +1,14 @@
+{% comment %}
+  Renderiza una sección textual del formulario de protocolización.
+  Variables: field (campo del formulario)
+  El label del campo ya contiene el número romano (verbose_name del modelo).
+{% endcomment %}
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-header sgd-card-header fw-bold">{{ field.label }}</div>
+  <div class="card-body">
+    {{ field }}
+    {% if field.errors %}
+      <div class="text-danger small">{{ field.errors }}</div>
+    {% endif %}
+  </div>
+</div>

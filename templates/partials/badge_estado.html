@@ -1,0 +1,15 @@
+{% if estado == 'AP' or estado == 'JU' %}
+  <span class="badge bg-success">
+    {% if estado == 'AP' %}Aprobada/o{% elif estado == 'JU' %}Justificada{% endif %}
+  </span>
+{% elif estado == 'RE' %}
+  <span class="badge bg-danger">Rechazada/o</span>
+{% elif estado == 'PR' %}
+  <span class="badge bg-warning text-dark">Presentada/o</span>
+{% elif estado == 'PE' %}
+  <span class="badge bg-warning text-dark">Pendiente</span>
+{% elif estado == 'ER' %}
+  <span class="badge bg-info text-white">En Revisión</span>
+{% else %}
+  <span class="badge bg-secondary">Borrador</span>
+{% endif %}

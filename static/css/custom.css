@@ -1,0 +1,204 @@
+/* ============================================
+   SGD — Sistema de Gestión Docente
+   Estilos institucionales personalizados
+   ============================================ */
+
+:root {
+  --sgd-primary: #2c5f6e;
+  --sgd-primary-dark: #1e4450;
+  --sgd-primary-light: #3d7a8a;
+  --sgd-accent: #4caf8c;
+  --sgd-sidebar-bg: #1e3a44;
+  --sgd-sidebar-hover: #2c5f6e;
+  --sgd-sidebar-active: #3d7a8a;
+  --sgd-sidebar-width: 240px;
+  --sgd-header-bg: #f0f4f6;
+}
+
+/* ---- Tipografía ---- */
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: #f4f6f9;
+  color: #2d3748;
+  font-size: 0.925rem;
+}
+
+/* ---- Navbar ---- */
+.sgd-navbar {
+  background: linear-gradient(135deg, var(--sgd-primary-dark) 0%, var(--sgd-primary) 100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  min-height: 56px;
+  z-index: 1030;
+}
+
+/* ---- Sidebar ---- */
+.sgd-sidebar {
+  width: var(--sgd-sidebar-width);
+  min-width: var(--sgd-sidebar-width);
+  background-color: var(--sgd-sidebar-bg);
+  color: #ccd6dd;
+  overflow-y: auto;
+  flex-shrink: 0;
+  box-shadow: 2px 0 8px rgba(0,0,0,0.15);
+}
+
+.sgd-sidebar .sidebar-header {
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  letter-spacing: 0.08em;
+  font-size: 0.7rem;
+  color: #7a9aa8;
+}
+
+.sgd-sidebar .nav-link {
+  color: #b0c4cc;
+  padding: 0.6rem 1.2rem;
+  font-size: 0.875rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  transition: background 0.15s, color 0.15s;
+  border-left: 3px solid transparent;
+}
+
+.sgd-sidebar .nav-link:hover {
+  background-color: var(--sgd-sidebar-hover);
+  color: #ffffff;
+  border-left-color: var(--sgd-accent);
+}
+
+.sgd-sidebar .nav-link.active {
+  background-color: var(--sgd-sidebar-active);
+  color: #ffffff;
+  font-weight: 600;
+  border-left-color: var(--sgd-accent);
+}
+
+.sgd-sidebar .nav-link i {
+  width: 18px;
+  text-align: center;
+  font-size: 1rem;
+}
+
+/* ---- Main content ---- */
+main {
+  min-width: 0;
+  background-color: #f4f6f9;
+}
+
+/* ---- Cards ---- */
+.sgd-card-header {
+  background: linear-gradient(90deg, var(--sgd-primary) 0%, var(--sgd-primary-light) 100%);
+  color: #ffffff;
+  font-size: 0.875rem;
+  padding: 0.6rem 1rem;
+}
+
+.card {
+  border-radius: 10px;
+}
+
+/* ---- Tables ---- */
+.table-sgd thead th {
+  background-color: var(--sgd-primary);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border: none;
+  padding: 0.75rem 1rem;
+}
+
+.table-sgd {
+  --bs-table-bg: var(--sgd-primary);
+  --bs-table-color: white;
+}
+
+/* ---- Buttons ---- */
+.btn-sgd-primary {
+  background: linear-gradient(135deg, var(--sgd-primary) 0%, var(--sgd-primary-light) 100%);
+  color: white;
+  border: none;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: all 0.2s;
+}
+
+.btn-sgd-primary:hover {
+  background: linear-gradient(135deg, var(--sgd-primary-dark) 0%, var(--sgd-primary) 100%);
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(44, 95, 110, 0.35);
+}
+
+/* ---- Module cards (dashboard) ---- */
+.module-card {
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+  border-radius: 12px !important;
+}
+
+.module-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(44, 95, 110, 0.2) !important;
+}
+
+.module-icon {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---- Total horas card ---- */
+.sgd-total-card {
+  background: linear-gradient(135deg, var(--sgd-primary) 0%, var(--sgd-accent) 100%);
+  color: white;
+}
+
+/* ---- Login ---- */
+.sgd-login-bg {
+  background: linear-gradient(135deg, var(--sgd-primary-dark) 0%, var(--sgd-primary-light) 100%);
+  min-height: 100vh;
+}
+
+/* ---- Footer ---- */
+.sgd-footer {
+  background: var(--sgd-primary-dark);
+  color: #7a9aa8;
+  font-size: 0.78rem;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+/* ---- Color de texto SGD ---- */
+.text-sgd {
+  color: var(--sgd-primary) !important;
+}
+
+/* ---- Responsive: colapsar sidebar en mobile ---- */
+@media (max-width: 768px) {
+  .sgd-sidebar {
+    display: none !important;
+  }
+}
+
+/* ---- Form controls ---- */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--sgd-primary-light);
+  box-shadow: 0 0 0 0.2rem rgba(44, 95, 110, 0.25);
+}
+
+/* ---- Alert override para match con Django messages ---- */
+.alert-success { border-left: 4px solid #28a745; }
+.alert-error,
+.alert-danger  { border-left: 4px solid #dc3545; }
+.alert-warning { border-left: 4px solid #ffc107; }
+.alert-info    { border-left: 4px solid #17a2b8; }
+
+/* ---- Scrollbar personalizado ---- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: var(--sgd-primary-light); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--sgd-primary); }

@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% block title %}Protocolización — {{ proto }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+  <div>
+    <h2 class="fw-bold mb-0">
+      <i class="bi bi-award-fill text-secondary me-2"></i>
+      Protocolización de Curso
+    </h2>
+    <p class="text-muted mb-0">
+      {{ proto.asignatura.nombre }} — {{ proto.anio }} {{ proto.get_periodo_display }}
+    </p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    {% if proto.puede_editar and not request.user.es_admin_secretaria and not request.user.is_staff %}
+      <a href="{% url 'protocolizacion:editar' proto.pk %}" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-pencil-fill"></i> Editar
+      </a>
+      {% if proto.puede_presentar %}
+        <form method="post" action="{% url 'protocolizacion:presentar' proto.pk %}" class="d-inline">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sgd-primary btn-sm"
+                  onclick="return confirm('¿Confirma la presentación de la protocolización?')">
+            <i class="bi bi-send-fill"></i> Presentar
+          </button>
+        </form>
+      {% endif %}
+    {% endif %}
+    <button onclick="window.print()" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-printer"></i> Imprimir
+    </button>
+    <a href="{% url 'protocolizacion:lista' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left"></i> Volver
+    </a>
+  </div>
+</div>
+
+<!-- Estado -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header sgd-card-header">Estado</div>
+      <div class="card-body text-center">
+        <div class="fs-3 mb-2">
+          {% if proto.estado == 'AP' %}<i class="bi bi-check-circle-fill text-success"></i>
+          {% elif proto.estado == 'RE' %}<i class="bi bi-x-circle-fill text-danger"></i>
+          {% elif proto.estado == 'PR' %}<i class="bi bi-hourglass-split text-warning"></i>
+          {% else %}<i class="bi bi-pencil-square text-secondary"></i>{% endif %}
+        </div>
+        <h5 class="fw-bold">{{ proto.get_estado_display }}</h5>
+        {% if proto.fecha_presentacion %}
+          <small class="text-muted">Presentada: {{ proto.fecha_presentacion|date:"d/m/Y H:i" }}</small>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ─── DOCUMENTO OFICIAL ───────────────────────────────────────────── #}
+<div id="imprimible">
+
+{# I - Oferta Académica #}
+<div class="card border-0 shadow-sm mb-2">
+  <div class="card-header sgd-card-header fw-bold">I &mdash; Oferta Académica</div>
+  <div class="card-body p-0">
+    <table class="table table-bordered table-sm align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Materia</th><th>Carrera</th><th>Plan</th><th>Año</th><th>Período</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>{{ proto.asignatura.nombre }}</td>
+          <td>{{ proto.carrera }}</td>
+          <td>{{ proto.plan|default:"—" }}</td>
+          <td>{{ proto.anio }}</td>
+          <td>{{ proto.get_periodo_display }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{# II - Equipo Docente #}
+<div class="card border-0 shadow-sm mb-2">
+  <div class="card-header sgd-card-header fw-bold">II &mdash; Equipo Docente</div>
+  <div class="card-body p-0">
+    <table class="table table-bordered table-sm align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Docente</th><th>Función</th><th>Cargo</th><th>Dedicación</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in equipo %}
+        <tr>
+          <td>{{ m.docente_nombre }}</td>
+          <td>{{ m.get_funcion_display }}</td>
+          <td>{{ m.cargo|default:"—" }}</td>
+          <td>{{ m.dedicacion|default:"—" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-muted text-center">Sin miembros registrados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{# III - Características del Curso #}
+<div class="card border-0 shadow-sm mb-2">
+  <div class="card-header sgd-card-header fw-bold">III &mdash; Características del Curso</div>
+  <div class="card-body p-0">
+    <table class="table table-bordered table-sm align-middle mb-0 small">
+      <thead class="table-light">
+        <tr>
+          <th colspan="5" class="text-center">Crédito Horario Semanal</th>
+          <th colspan="2">Tipificación</th>
+          <th colspan="4" class="text-center">Duración</th>
+        </tr>
+        <tr>
+          <th>Teórico/<br>Práctico</th>
+          <th>Teóricas</th>
+          <th>Prácticas<br>de Aula</th>
+          <th>Práct.Lab/<br>Camp/Resid/<br>PIP etc.</th>
+          <th>Total</th>
+          <th>Tipo</th>
+          <th>Período</th>
+          <th>Desde</th>
+          <th>Hasta</th>
+          <th>Cant.<br>Semanas</th>
+          <th>Cant.<br>Horas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="text-center">{% if proto.hs_teorico_practico %}{{ proto.hs_teorico_practico }} Hs.{% else %}—{% endif %}</td>
+          <td class="text-center">{% if proto.hs_teoricas %}{{ proto.hs_teoricas }} Hs.{% else %}—{% endif %}</td>
+          <td class="text-center">{% if proto.hs_practicas_aula %}{{ proto.hs_practicas_aula }} Hs.{% else %}—{% endif %}</td>
+          <td class="text-center">{% if proto.hs_lab_campo %}{{ proto.hs_lab_campo }} Hs.{% else %}—{% endif %}</td>
+          <td class="text-center fw-bold">{% if proto.hs_total %}{{ proto.hs_total }} Hs.{% else %}—{% endif %}</td>
+          <td>{{ proto.tipificacion|default:"—" }}</td>
+          <td>{{ proto.periodo_tipificacion|default:"—" }}</td>
+          <td>{{ proto.duracion_desde|date:"d/m/Y"|default:"—" }}</td>
+          <td>{{ proto.duracion_hasta|date:"d/m/Y"|default:"—" }}</td>
+          <td class="text-center">{{ proto.cantidad_semanas|default:"—" }}</td>
+          <td class="text-center">{{ proto.cantidad_horas|default:"—" }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{# IV-XIV - Secciones textuales #}
+{% include 'protocolizacion/_seccion_detalle.html' with titulo="IV — Fundamentación" texto=proto.fundamentacion %}
+{% include 'protocolizacion/_seccion_detalle.html' with titulo="V — Objetivos / Resultados de Aprendizaje" texto=proto.objetivos %}
+{% include 'protocolizacion/_seccion_detalle.html' with titulo="VI — Contenidos" texto=proto.contenidos %}
+{% include 'protocolizacion/_seccion_detalle.html' with titulo="VII — Plan de Trabajos Prácticos" texto=proto.plan_trabajos_practicos %}
+{% include 'protocolizacion/_seccion_detalle.html' with titulo="VIII — Régimen de Aprobación" texto=proto.regimen_aprobacion %}
+{% include 'protocolizacion/_seccion_detalle.html' with titulo="IX — Bibliografía Básica" texto=proto.bibliografia_basica %}
+{% include 'protocolizacion/_seccion_detalle.html' with titulo="X — Bibliografía Complementaria" texto=proto.bibliografia_complementaria %}
+{% include 'protocolizacion/_seccion_detalle.html' with titulo="XI — Resumen de Objetivos" texto=proto.resumen_objetivos %}
+{% include 'protocolizacion/_seccion_detalle.html' with titulo="XII — Resumen del Programa" texto=proto.resumen_programa %}
+{% include 'protocolizacion/_seccion_detalle.html' with titulo="XIII — Imprevistos" texto=proto.imprevistos %}
+{% include 'protocolizacion/_seccion_detalle.html' with titulo="XIV — Otros" texto=proto.otros %}
+
+</div>{# /imprimible #}
+
+{# ─── Panel de Secretaría ────────────────────────────────────────── #}
+{% if request.user.es_admin_secretaria or request.user.is_staff %}
+<div class="card border-warning border-2 shadow-sm mt-4 mb-4">
+  <div class="card-header bg-warning text-dark fw-bold">
+    <i class="bi bi-shield-lock-fill me-1"></i> Panel de Secretaría
+  </div>
+  <div class="card-body">
+    {% if proto.observaciones_admin %}
+      <p class="small"><strong>Observaciones previas:</strong> {{ proto.observaciones_admin }}</p>
+    {% endif %}
+    {% if proto.estado == 'PR' %}
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Observaciones</label>
+        {{ obs_form.observaciones_admin }}
+      </div>
+      <div class="d-flex gap-2">
+        <button name="accion" value="aprobar" class="btn btn-success">
+          <i class="bi bi-check-circle-fill"></i> Aprobar
+        </button>
+        <button name="accion" value="rechazar" class="btn btn-danger">
+          <i class="bi bi-x-circle-fill"></i> Rechazar
+        </button>
+      </div>
+    </form>
+    {% else %}
+      <p class="text-muted mb-0 small">Esta protocolización no está en estado "Presentada".</p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}

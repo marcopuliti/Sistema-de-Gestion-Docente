@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h2 class="fw-bold mb-0"><i class="bi bi-journal-text text-info me-2"></i>{{ titulo }}</h2>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header sgd-card-header">Identificación</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-5">
+          <label class="form-label fw-semibold">{{ form.cargo.label }}</label>
+          {{ form.cargo }}
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">{{ form.anio.label }}</label>
+          {{ form.anio }}
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">{{ form.periodo.label }}</label>
+          {{ form.periodo }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% for field in form.actividades_docencia form.actividades_investigacion form.actividades_extension form.actividades_institucionales form.otras_actividades form.observaciones_docente %}
+  <div class="card border-0 shadow-sm mb-3">
+    <div class="card-header sgd-card-header">{{ field.label }}</div>
+    <div class="card-body">
+      {{ field }}
+      {% if field.help_text %}<small class="text-muted">{{ field.help_text }}</small>{% endif %}
+      {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-sgd-primary"><i class="bi bi-floppy-fill me-1"></i> Guardar</button>
+    <a href="{% url 'informes:lista' %}" class="btn btn-outline-secondary"><i class="bi bi-x-circle me-1"></i> Cancelar</a>
+  </div>
+</form>
+{% endblock %}

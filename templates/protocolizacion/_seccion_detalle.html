@@ -1,0 +1,7 @@
+{% comment %}
+  Variables: titulo (string), texto (field value)
+{% endcomment %}
+<div class="card border-0 shadow-sm mb-2">
+  <div class="card-header sgd-card-header fw-bold">{{ titulo }}</div>
+  <div class="card-body" style="white-space: pre-wrap">{{ texto|default:"—" }}</div>
+</div>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SGD{% endblock %} — Sistema de Gestión Docente</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  {% load static %}
+  <link href="{% static 'css/custom.css' %}" rel="stylesheet">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Navbar superior -->
+<nav class="navbar navbar-expand-lg navbar-dark sgd-navbar">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'docentes:dashboard' %}">
+      <i class="bi bi-mortarboard-fill fs-4"></i>
+      <span class="fw-bold">SGD</span>
+      <span class="d-none d-md-inline fw-light fs-6">Sistema de Gestión Docente</span>
+    </a>
+    <div class="ms-auto d-flex align-items-center gap-3">
+      {% if user.is_authenticated %}
+        <span class="text-white-50 small d-none d-md-inline">
+          <i class="bi bi-person-circle me-1"></i>{{ user.get_full_name|default:user.username }}
+          {% if user.tiene_perfil_docente %}
+            — DNI: {{ user.docente.dni }}
+          {% endif %}
+        </span>
+        {% if user.es_admin_secretaria or user.is_staff %}
+          <a href="{% url 'admin:index' %}" class="btn btn-sm btn-outline-light">
+            <i class="bi bi-gear-fill"></i> Admin
+          </a>
+        {% endif %}
+        <a href="{% url 'accounts:logout' %}" class="btn btn-sm btn-outline-danger">
+          <i class="bi bi-box-arrow-right"></i> Salir
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<div class="d-flex" style="min-height: calc(100vh - 56px);">
+
+  <!-- Sidebar -->
+  {% if user.is_authenticated %}
+  <nav class="sgd-sidebar d-flex flex-column p-0" id="sidebar">
+    <div class="sidebar-header px-3 py-3">
+      <small class="text-uppercase fw-semibold text-muted ls-1">Módulos</small>
+    </div>
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+           href="{% url 'docentes:dashboard' %}">
+          <i class="bi bi-house-fill"></i> Inicio
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if 'ddjj' in request.resolver_match.namespace %}active{% endif %}"
+           href="{% url 'ddjj:lista' %}">
+          <i class="bi bi-file-earmark-check-fill"></i> Dec. Jurada Horarios
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if 'planificacion' in request.resolver_match.namespace %}active{% endif %}"
+           href="{% url 'planificacion:lista' %}">
+          <i class="bi bi-calendar2-week-fill"></i> Planificación Anual
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if 'informes' in request.resolver_match.namespace %}active{% endif %}"
+           href="{% url 'informes:lista' %}">
+          <i class="bi bi-journal-text"></i> Informes de Actividades
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if 'fraccionamiento' in request.resolver_match.namespace %}active{% endif %}"
+           href="{% url 'fraccionamiento:lista' %}">
+          <i class="bi bi-clock-history"></i> Fraccionamiento Horario
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if 'inasistencias' in request.resolver_match.namespace %}active{% endif %}"
+           href="{% url 'inasistencias:lista' %}">
+          <i class="bi bi-calendar-x-fill"></i> Inasistencias
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if 'protocolizacion' in request.resolver_match.namespace %}active{% endif %}"
+           href="{% url 'protocolizacion:lista' %}">
+          <i class="bi bi-award-fill"></i> Protocolización Cursos
+        </a>
+      </li>
+    </ul>
+
+    <div class="mt-auto px-3 py-3 border-top">
+      <small class="text-muted">
+        <i class="bi bi-building"></i> Secretaría de Planeamiento
+      </small>
+    </div>
+  </nav>
+  {% endif %}
+
+  <!-- Contenido principal -->
+  <main class="flex-grow-1 p-4">
+
+    <!-- Alertas -->
+    {% if messages %}
+      <div class="mb-3">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<!-- Footer -->
+<footer class="sgd-footer text-center py-2">
+  <small>Sistema de Gestión Docente &mdash; Secretaría de Planeamiento</small>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

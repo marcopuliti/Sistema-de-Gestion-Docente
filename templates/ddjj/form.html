@@ -1,0 +1,396 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .ddjj-section { border-left: 4px solid var(--sgd-primary); margin-bottom: 1.5rem; }
+  .ddjj-section .card-header { font-size:.85rem; letter-spacing:.03em; text-transform:uppercase; }
+  .field-label { font-size:.8rem; font-weight:600; color:#495057; margin-bottom:.2rem; display:block; }
+  .grilla-horaria td, .grilla-horaria th { vertical-align:middle; }
+  .grilla-horaria .time-input { font-size:.78rem; padding:2px 4px; }
+  .form-section-note { font-size:.78rem; color:#6c757d; font-style:italic; margin-top:.2rem; }
+  .disabled-field { background:#e9ecef; border-radius:4px; padding:6px 12px; font-size:.9rem; min-height:38px; display:flex; align-items:center; }
+</style>
+{% endblock %}
+
+{% block content %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  {{ formset.management_form }}
+
+  <!-- Encabezado -->
+  <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold mb-1">
+        <i class="bi bi-file-earmark-check-fill text-primary me-2"></i>{{ titulo }}
+      </h2>
+      <p class="text-muted small mb-0"><span class="text-danger">(*)</span> Campo Obligatorio</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="submit" class="btn btn-sgd-primary">
+        <i class="bi bi-floppy-fill me-1"></i> Guardar Borrador
+      </button>
+      <a href="{% url 'ddjj:lista' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-x-circle me-1"></i> Cancelar
+      </a>
+    </div>
+  </div>
+
+  <!-- ── Período ─────────────────────────────────────────────── -->
+  <div class="card border-0 shadow-sm ddjj-section mb-4">
+    <div class="card-header sgd-card-header">Período de la Declaración</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-5">
+          <label class="field-label">Cargo <span class="text-danger">*</span></label>
+          {{ form.cargo }}
+          {% if form.cargo.errors %}<div class="text-danger small mt-1">{{ form.cargo.errors }}</div>{% endif %}
+        </div>
+        <div class="col-md-3">
+          <label class="field-label">Año <span class="text-danger">*</span></label>
+          {{ form.anio }}
+        </div>
+        <div class="col-md-3">
+          <label class="field-label">Período <span class="text-danger">*</span></label>
+          {{ form.periodo }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DATOS PERSONALES ───────────────────────────────────── -->
+  <div class="card border-0 shadow-sm ddjj-section mb-4">
+    <div class="card-header sgd-card-header">Datos Personales</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="field-label">Nombre <span class="text-danger">*</span></label>
+          <div class="disabled-field text-muted">{{ request.user.docente.nombre|default:"—" }}</div>
+        </div>
+        <div class="col-md-4">
+          <label class="field-label">Apellido <span class="text-danger">*</span></label>
+          <div class="disabled-field text-muted">{{ request.user.docente.apellido|default:"—" }}</div>
+        </div>
+        <div class="col-md-4">
+          <label class="field-label">DNI <span class="text-danger">*</span></label>
+          <div class="disabled-field text-muted">{{ request.user.docente.dni|default:"—" }}</div>
+        </div>
+
+        <div class="col-md-3">
+          <label class="field-label">Cédula de Identidad Nº</label>
+          {{ form.cedula_identidad }}
+        </div>
+        <div class="col-md-3">
+          <label class="field-label">Expedida por</label>
+          {{ form.cedula_expedida_por }}
+        </div>
+        <div class="col-md-3">
+          <label class="field-label">CUIL <span class="text-danger">*</span></label>
+          {{ form.cuil }}
+          <div class="form-section-note">Solo once números sin guiones</div>
+          {% if form.cuil.errors %}<div class="text-danger small">{{ form.cuil.errors }}</div>{% endif %}
+        </div>
+        <div class="col-md-3">
+          <label class="field-label">Fecha de Nacimiento <span class="text-danger">*</span></label>
+          {{ form.fecha_nacimiento }}
+          {% if form.fecha_nacimiento.errors %}<div class="text-danger small">{{ form.fecha_nacimiento.errors }}</div>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DOMICILIO LEGAL ────────────────────────────────────── -->
+  <div class="card border-0 shadow-sm ddjj-section mb-4">
+    <div class="card-header sgd-card-header">Domicilio Legal en Villa Mercedes</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-8">
+          <label class="field-label">Dirección <span class="text-danger">*</span></label>
+          {{ form.domicilio_legal }}
+          {% if form.domicilio_legal.errors %}<div class="text-danger small">{{ form.domicilio_legal.errors }}</div>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DOMICILIO REAL ─────────────────────────────────────── -->
+  <div class="card border-0 shadow-sm ddjj-section mb-4">
+    <div class="card-header sgd-card-header">
+      Domicilio Real
+      <span class="fw-normal ms-2 text-white-50 small">(No completar si coincide con el anterior)</span>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-5">
+          <label class="field-label">Dirección</label>
+          {{ form.domicilio_real_direccion }}
+        </div>
+        <div class="col-md-3">
+          <label class="field-label">Ciudad</label>
+          {{ form.domicilio_real_ciudad }}
+        </div>
+        <div class="col-md-3">
+          <label class="field-label">Provincia</label>
+          {{ form.domicilio_real_provincia }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DATOS DE CONTACTO ──────────────────────────────────── -->
+  <div class="card border-0 shadow-sm ddjj-section mb-4">
+    <div class="card-header sgd-card-header">Datos de Contacto</div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="field-label">Teléfono <span class="text-danger">*</span></label>
+          {{ form.telefono_contacto }}
+          {% if form.telefono_contacto.errors %}<div class="text-danger small">{{ form.telefono_contacto.errors }}</div>{% endif %}
+        </div>
+        <div class="col-md-5">
+          <label class="field-label">E-mail <span class="text-danger">*</span></label>
+          {{ form.email_contacto }}
+          <div class="form-section-note">Esta dirección será considerada DOMICILIO ELECTRÓNICO del declarante.</div>
+          {% if form.email_contacto.errors %}<div class="text-danger small">{{ form.email_contacto.errors }}</div>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CARGO EN LA UNIVERSIDAD ───────────────────────────── -->
+  <div class="card border-0 shadow-sm ddjj-section mb-4">
+    <div class="card-header sgd-card-header">Cargo en la Universidad</div>
+    <div class="card-body">
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="field-label">Ministerio / Secretaría de Estado</label>
+          {{ form.ministerio }}
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Repartición</label>
+          {{ form.reparticion }}
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-3">
+          <label class="field-label">Fecha de Ingreso al Cargo <span class="text-danger">*</span></label>
+          {{ form.fecha_ingreso_cargo }}
+          {% if form.fecha_ingreso_cargo.errors %}<div class="text-danger small">{{ form.fecha_ingreso_cargo.errors }}</div>{% endif %}
+        </div>
+        <div class="col-md-4">
+          <label class="field-label d-block">Tipo de Cargo <span class="text-danger">*</span></label>
+          <div class="d-flex gap-3 mt-1">
+            {% for radio in form.tipo_cargo %}
+              <div class="form-check">
+                {{ radio.tag }}
+                <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Cargo, carácter, dedicación, dpto, área (datos del cargo — sólo lectura) -->
+      <div class="row g-3 mb-3">
+        {% with cargo=request.user.docente.cargos.first %}
+        <div class="col-md-3">
+          <label class="field-label">Cargo <span class="text-danger">*</span></label>
+          <div class="disabled-field text-muted">{{ cargo.get_tipo_display|default:"—" }}</div>
+        </div>
+        <div class="col-md-2">
+          <label class="field-label">Carácter <span class="text-danger">*</span></label>
+          <div class="disabled-field text-muted">{{ cargo.get_caracter_display|default:"—" }}</div>
+        </div>
+        <div class="col-md-2">
+          <label class="field-label">Dedicación <span class="text-danger">*</span></label>
+          <div class="disabled-field text-muted">{{ cargo.get_dedicacion_display|default:"—" }}</div>
+        </div>
+        <div class="col-md-3">
+          <label class="field-label">Departamento <span class="text-danger">*</span></label>
+          <div class="disabled-field text-muted">{{ cargo.departamento|default:"—" }}</div>
+        </div>
+        <div class="col-md-2">
+          <label class="field-label">Área <span class="text-danger">*</span></label>
+          <div class="disabled-field text-muted">{{ cargo.area|default:"—" }}</div>
+        </div>
+        {% endwith %}
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-3">
+          <label class="field-label">Categoría</label>
+          {{ form.categoria }}
+        </div>
+        <div class="col-md-3">
+          <label class="field-label">Agrupamiento</label>
+          {{ form.agrupamiento }}
+        </div>
+        <div class="col-md-4">
+          <label class="field-label">Destino</label>
+          {{ form.destino }}
+        </div>
+        <div class="col-md-2">
+          <label class="field-label d-block">Cargo en Licencia</label>
+          <div class="d-flex gap-3 mt-1">
+            {% for radio in form.cargo_en_licencia %}
+              <div class="form-check">
+                {{ radio.tag }}
+                <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Grilla horaria cargo principal -->
+      <label class="field-label mb-2 mt-2">Horarios:</label>
+      {% with grilla_rows=form.get_grilla_rows_principal %}
+        {% include 'partials/grilla_horaria.html' %}
+      {% endwith %}
+    </div>
+  </div>
+
+  <!-- ── OTROS CARGOS ───────────────────────────────────────── -->
+  {% for otro_form, cfg in formset_pairs %}
+  <div class="card border-0 shadow-sm ddjj-section mb-4">
+    <div class="card-header sgd-card-header">{{ cfg.titulo }}</div>
+    <div class="card-body">
+      {{ otro_form.tipo }}{{ otro_form.orden }}
+
+      {% if cfg.tipo == 'PR' %}
+      <!-- Sector privado -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="field-label">Empleador</label>
+          {{ otro_form.empleador }}
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Función que desempeña</label>
+          {{ otro_form.funcion }}
+        </div>
+      </div>
+      {% else %}
+      <!-- Organismo público -->
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <label class="field-label">Ministerio / Secretaría de Estado</label>
+          {{ otro_form.ministerio }}
+        </div>
+        <div class="col-md-4">
+          <label class="field-label">Repartición</label>
+          {{ otro_form.reparticion }}
+        </div>
+        <div class="col-md-4">
+          <label class="field-label">Dependencia / Oficina / Departamento</label>
+          {{ otro_form.dependencia }}
+        </div>
+        <div class="col-md-6">
+          <label class="field-label">Función que desempeña</label>
+          {{ otro_form.funcion }}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-3">
+          <label class="field-label">Fecha de Ingreso</label>
+          {{ otro_form.fecha_ingreso }}
+        </div>
+        <div class="col-md-3">
+          <label class="field-label">Horas Semanales</label>
+          {{ otro_form.horas_semanales }}
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-5">
+          <label class="field-label">Dirección donde presta servicio</label>
+          {{ otro_form.direccion }}
+        </div>
+        <div class="col-md-3">
+          <label class="field-label">Ciudad</label>
+          {{ otro_form.ciudad }}
+        </div>
+        <div class="col-md-3">
+          <label class="field-label">Provincia</label>
+          {{ otro_form.provincia }}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="field-label d-block">Cargo en Licencia</label>
+        <div class="d-flex gap-3 mt-1">
+          {% for radio in otro_form.en_licencia %}
+            <div class="form-check">
+              {{ radio.tag }}
+              <label class="form-check-label" for="{{ radio.id_for_label }}">{{ radio.choice_label }}</label>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <label class="field-label mb-2">Horarios:</label>
+      {% with grilla_rows=otro_form.get_grilla_rows %}
+        {% include 'partials/grilla_horaria.html' %}
+      {% endwith %}
+
+      {% if otro_form.non_field_errors %}
+        <div class="text-danger small mt-2">{{ otro_form.non_field_errors }}</div>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <!-- ── PASIVIDADES ────────────────────────────────────────── -->
+  <div class="card border-0 shadow-sm ddjj-section mb-4">
+    <div class="card-header sgd-card-header">
+      Percepciones de Pasividades
+      <span class="fw-normal ms-2 text-white-50 small">(Jubilaciones, Pensiones, Retiros, etc.)</span>
+    </div>
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-3">
+          <label class="field-label">Régimen</label>
+          {{ form.pasividad_regimen }}
+        </div>
+        <div class="col-md-3">
+          <label class="field-label">Causa</label>
+          {{ form.pasividad_causa }}
+        </div>
+        <div class="col-md-4">
+          <label class="field-label">Institución o Caja que lo abona</label>
+          {{ form.pasividad_institucion }}
+        </div>
+        <div class="col-md-2">
+          <label class="field-label">Desde qué fecha</label>
+          {{ form.pasividad_desde }}
+        </div>
+        <div class="col-12">
+          <label class="field-label">Determinar si percibe el beneficio o ha sido suspendido</label>
+          {{ form.pasividad_estado }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── OBSERVACIONES Y BOTONES ────────────────────────────── -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header sgd-card-header">Observaciones del Declarante</div>
+    <div class="card-body">
+      {{ form.observaciones_docente }}
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 mb-5">
+    <button type="submit" class="btn btn-sgd-primary btn-lg">
+      <i class="bi bi-floppy-fill me-1"></i> Guardar Borrador
+    </button>
+    <a href="{% url 'ddjj:lista' %}" class="btn btn-outline-secondary btn-lg">
+      <i class="bi bi-x-circle me-1"></i> Cancelar
+    </a>
+  </div>
+
+</form>
+{% endblock %}
